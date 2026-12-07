@@ -2,7 +2,6 @@ package dev.yurisuika.raised.mixin.minecraft.client.gui;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.yurisuika.raised.Raised;
 import dev.yurisuika.raised.client.gui.layer.Layer;
 import dev.yurisuika.raised.client.gui.layer.Layers;
@@ -17,6 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -26,6 +26,9 @@ import java.util.function.Function;
 
 @Mixin(value = Gui.class, priority = -999999999)
 public abstract class GuiMixin {
+
+    @Shadow
+    protected abstract Player getCameraPlayer();
 
     /**
      * Replaces the hotbar selection with a new square asset found under the {@code raised} namespace.
@@ -52,10 +55,14 @@ public abstract class GuiMixin {
      * Draws a vertically mirrored row taken from the top of the asset below the unmodified selector.
      */
     @WrapOperation(method = "renderItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/ResourceLocation;IIII)V", ordinal = 1))
-    private void patchHotbarSelector(GuiGraphics guiGraphics, Function<ResourceLocation, RenderType> renderTypeGetter, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> operation, @Local(ordinal = 0) Player player) {
+    private void patchHotbarSelector(GuiGraphics guiGraphics, Function<ResourceLocation, RenderType> renderTypeGetter, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> operation) {
         operation.call(guiGraphics, renderTypeGetter, sprite, x, y, width, height);
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.PATCH  || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && !Pack.getPack())) {
-            x = (guiGraphics.guiWidth() / 2) - 92 + player.getInventory().getSelectedSlot() * 20;
+            Player player = getCameraPlayer();
+            if (player == null) return;
+
+            int selectedSlot = player.getInventory().getSelectedSlot();
+            x = (guiGraphics.guiWidth() / 2) - 92 + selectedSlot * 20;
             y = guiGraphics.guiHeight();
             ((GuiGraphicsInvoker) guiGraphics).invokeInnerBlit(RenderType::guiTextured, ResourceLocation.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
         }

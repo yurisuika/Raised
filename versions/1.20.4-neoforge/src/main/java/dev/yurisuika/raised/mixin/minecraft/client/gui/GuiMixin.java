@@ -2,7 +2,6 @@ package dev.yurisuika.raised.mixin.minecraft.client.gui;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.yurisuika.raised.Raised;
 import dev.yurisuika.raised.client.gui.layer.Layer;
 import dev.yurisuika.raised.client.gui.layer.Layers;
@@ -15,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -22,6 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = Gui.class, priority = -999999999)
 public abstract class GuiMixin {
+
+    @Shadow
+    protected abstract Player getCameraPlayer();
 
     /**
      * Replaces the hotbar selection with a new square asset found under the {@code raised} namespace.
@@ -48,10 +51,14 @@ public abstract class GuiMixin {
      * Draws a vertically mirrored row taken from the top of the asset below the unmodified selector.
      */
     @WrapOperation(method = "renderHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIII)V", ordinal = 1))
-    private void patchHotbarSelector(GuiGraphics guiGraphics, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> operation, @Local(ordinal = 0) Player player) {
+    private void patchHotbarSelector(GuiGraphics guiGraphics, ResourceLocation sprite, int x, int y, int width, int height, Operation<Void> operation) {
         operation.call(guiGraphics, sprite, x, y, width, height);
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.PATCH  || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && !Pack.getPack())) {
-            x = (guiGraphics.guiWidth() / 2) - 92 + player.getInventory().selected * 20;
+            Player player = getCameraPlayer();
+            if (player == null) return;
+
+            int selectedSlot = player.getInventory().selected;
+            x = (guiGraphics.guiWidth() / 2) - 92 + selectedSlot * 20;
             y = guiGraphics.guiHeight();
             ((GuiGraphicsInvoker) guiGraphics).invokeInnerBlit(new ResourceLocation("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 0, 1, 1 / 23.0F, 0);
         }
