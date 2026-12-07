@@ -1,2 +1,2 @@
 ### Changes:
-- Added lang support for `zh_cn` (thanks FEIying-dream).
+- Fixed potential mod conflict crash when selection indicator fix is in patch mode.
