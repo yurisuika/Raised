@@ -10,12 +10,12 @@ import dev.yurisuika.raised.config.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -176,11 +176,11 @@ public class SelectScreen extends AbstractListScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        super.extractBackground(guiGraphics);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+        graphics.blitSprite(
+                GuiPipeline.TEXTURED,
                 Identifier.fromNamespaceAndPath(Raised.MOD_ID, "select/background"),
                 containerX,
                 containerY,
@@ -189,10 +189,10 @@ public class SelectScreen extends AbstractListScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        super.extractRenderState(guiGraphics);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
-        guiGraphics.textRenderer().acceptScrolling(
+        graphics.textRenderer().acceptScrolling(
                 title,
                 panelX + (panelWidth / 2),
                 panelX + WIDGET_WIDTH_SQUARE + PANEL_GAP,
@@ -202,7 +202,7 @@ public class SelectScreen extends AbstractListScreen {
 
         if (list.children().isEmpty()) {
             MutableComponent empty = Component.translatable("options.raised.list.groups.empty");
-            guiGraphics.centeredText(
+            graphics.centeredText(
                     font,
                     empty.withStyle(ChatFormatting.GRAY),
                     panelX + (panelWidth / 2),
@@ -246,8 +246,8 @@ public class SelectScreen extends AbstractListScreen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
-                guiGraphics.textRenderer().acceptScrolling(
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+                graphics.textRenderer().acceptScrolling(
                         Component.literal(groupName),
                         getX() + (getWidth() / 2),
                         getX() + ENTRY_PADDING,
@@ -263,7 +263,7 @@ public class SelectScreen extends AbstractListScreen {
 
             @Override
             public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean doubleClick) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 setSelected(true);
                 return true;
             }

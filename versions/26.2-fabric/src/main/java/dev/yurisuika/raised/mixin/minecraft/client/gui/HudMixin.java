@@ -54,16 +54,16 @@ public abstract class HudMixin {
      * Draws a vertically mirrored row taken from the top of the asset below the unmodified selector.
      */
     @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
-    private void patchHotbarSelector(GuiGraphicsExtractor guiGraphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
-        operation.call(guiGraphics, pipeline, sprite, x, y, width, height);
+    private void patchHotbarSelector(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
+        operation.call(graphics, pipeline, sprite, x, y, width, height);
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.PATCH  || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && !Pack.getPack())) {
             Player player = getCameraPlayer();
             if (player == null) return;
 
             int selectedSlot = player.getInventory().getSelectedSlot();
-            x = (guiGraphics.guiWidth() / 2) - 92 + selectedSlot * 20;
-            y = guiGraphics.guiHeight();
-            ((GuiGraphicsExtractorInvoker) guiGraphics).invokeInnerBlit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
+            x = (graphics.guiWidth() / 2) - 92 + selectedSlot * 20;
+            y = graphics.guiHeight();
+            ((GuiGraphicsExtractorInvoker) graphics).invokeInnerBlit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
         }
     }
 
@@ -73,107 +73,107 @@ public abstract class HudMixin {
      * for {@link Layer} key "minecraft:hotbar".
      */
     @Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"))
-    private void startMainHudTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.HOTBAR);
+    private void startMainHudTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.HOTBAR);
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At("TAIL"))
-    private void endMainHudTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.HOTBAR);
+    private void endMainHudTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.HOTBAR);
     }
 
     /**
      * Moves the {@code action bar} for {@link Layer} key "minecraft:action_bar".
      */
     @Inject(method = "extractOverlayMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"))
-    private void startActionBarTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.ACTION_BAR);
+    private void startActionBarTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.ACTION_BAR);
     }
 
     @Inject(method = "extractOverlayMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;pop()V", shift = At.Shift.AFTER))
-    private void endActionBarTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.ACTION_BAR);
+    private void endActionBarTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.ACTION_BAR);
     }
 
     /**
      * Moves the {@code chat} for {@link Layer} key "minecraft:chat".
      */
     @Inject(method = "extractChat", at = @At("HEAD"))
-    private void startChatTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.CHAT);
+    private void startChatTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.CHAT);
     }
 
     @Inject(method = "extractChat", at = @At("TAIL"))
-    private void endChatTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.CHAT);
+    private void endChatTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.CHAT);
     }
 
     /**
      * Moves the {@code scoreboard} for {@link Layer} key "minecraft:scoreboard".
      */
     @Inject(method = "extractScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("HEAD"))
-    private void startScoreboardTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.SCOREBOARD);
+    private void startScoreboardTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.SCOREBOARD);
     }
 
     @Inject(method = "extractScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
-    private void endScoreboardTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.SCOREBOARD);
+    private void endScoreboardTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.SCOREBOARD);
     }
 
     /**
      * Moves the {@code effects} for {@link Layer} key "minecraft:effects".
      */
     @Inject(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectInstance;isAmbient()Z"))
-    private void startEffectsTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.EFFECTS);
+    private void startEffectsTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.EFFECTS);
     }
 
     @Inject(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V", shift = At.Shift.AFTER))
-    private void endEffectsTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.EFFECTS);
+    private void endEffectsTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.EFFECTS);
     }
 
     /**
      * Moves the {@code player list} for {@link Layer} key "minecraft:player_list".
      */
     @Inject(method = "extractTabList", at = @At("HEAD"))
-    private void startPlayerListTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.PLAYER_LIST);
+    private void startPlayerListTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.PLAYER_LIST);
     }
 
     @Inject(method = "extractTabList", at = @At("TAIL"))
-    private void endPlayerListTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.PLAYER_LIST);
+    private void endPlayerListTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.PLAYER_LIST);
     }
 
     /**
      * Moves the {@code titles} for {@link Layer} key "minecraft:titles".
      */
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"))
-    private void startTitlesTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.TITLES);
+    private void startTitlesTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.TITLES);
     }
 
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;pop()V", shift = At.Shift.AFTER))
-    private void endTitlesTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.TITLES);
+    private void endTitlesTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.TITLES);
     }
 
     /**
      * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
      */
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void startRenderHeadTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.UNKNOWN);
+    private void startRenderHeadTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
     }
 
     /**
      * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void startRenderTailTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.UNKNOWN);
+    private void startRenderTailTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
     }
 
     @Mixin(value = Hud.class, priority = 999999999)
@@ -183,16 +183,16 @@ public abstract class HudMixin {
          * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
          */
         @Inject(method = "extractRenderState", at = @At("HEAD"))
-        private void endRenderHeadTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.UNKNOWN);
+        private void endRenderHeadTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
         }
 
         /**
          * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
          */
         @Inject(method = "extractRenderState", at = @At("TAIL"))
-        private void endRenderTailTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.UNKNOWN);
+        private void endRenderTailTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
         }
 
     }

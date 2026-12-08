@@ -55,16 +55,16 @@ public abstract class HudMixin {
      * Draws a vertically mirrored row taken from the top of the asset below the unmodified selector.
      */
     @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
-    private void patchHotbarSelector(GuiGraphicsExtractor guiGraphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
-        operation.call(guiGraphics, pipeline, sprite, x, y, width, height);
+    private void patchHotbarSelector(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
+        operation.call(graphics, pipeline, sprite, x, y, width, height);
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.PATCH  || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && !Pack.getPack())) {
             Player player = getCameraPlayer();
             if (player == null) return;
 
             int selectedSlot = player.getInventory().getSelectedSlot();
-            x = (guiGraphics.guiWidth() / 2) - 92 + selectedSlot * 20;
-            y = guiGraphics.guiHeight();
-            ((GuiGraphicsExtractorInvoker) guiGraphics).invokeInnerBlit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
+            x = (graphics.guiWidth() / 2) - 92 + selectedSlot * 20;
+            y = graphics.guiHeight();
+            ((GuiGraphicsExtractorInvoker) graphics).invokeInnerBlit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
         }
     }
 
@@ -72,16 +72,16 @@ public abstract class HudMixin {
      * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
      */
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void startRenderHeadTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.UNKNOWN);
+    private void startRenderHeadTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
     }
 
     /**
      * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void startRenderTailTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.UNKNOWN);
+    private void startRenderTailTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
     }
 
     @Mixin(value = Hud.class, priority = 999999999)
@@ -91,16 +91,16 @@ public abstract class HudMixin {
          * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
          */
         @Inject(method = "extractRenderState", at = @At("HEAD"))
-        private void endRenderHeadTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.UNKNOWN);
+        private void endRenderHeadTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
         }
 
         /**
          * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
          */
         @Inject(method = "extractRenderState", at = @At("TAIL"))
-        private void endRenderTailTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.UNKNOWN);
+        private void endRenderTailTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
         }
 
     }
@@ -109,13 +109,13 @@ public abstract class HudMixin {
      * Moves the subtitles deferred by NeoForge for {@link Layer} key "minecraft:subtitles".
      */
     @Inject(method = "lambda$extractSubtitleOverlay$0(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/SubtitleOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void startDeferredSubtitlesTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.CLOSED_CAPTIONS);
+    private void startDeferredSubtitlesTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.CLOSED_CAPTIONS);
     }
 
     @Inject(method = "lambda$extractSubtitleOverlay$0(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/SubtitleOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = At.Shift.AFTER), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void endDeferredSubtitlesTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.CLOSED_CAPTIONS);
+    private void endDeferredSubtitlesTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.CLOSED_CAPTIONS);
     }
 
 }

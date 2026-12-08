@@ -12,6 +12,7 @@ import dev.yurisuika.raised.util.Parse;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -20,9 +21,9 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -291,11 +292,11 @@ public class EditScreen extends AbstractListScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        super.extractBackground(guiGraphics);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+        graphics.blitSprite(
+                GuiPipeline.TEXTURED,
                 Identifier.fromNamespaceAndPath(Raised.MOD_ID, "edit/background"),
                 containerX,
                 containerY,
@@ -304,10 +305,10 @@ public class EditScreen extends AbstractListScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        super.extractRenderState(guiGraphics);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
-        guiGraphics.textRenderer().acceptScrolling(
+        graphics.textRenderer().acceptScrolling(
                 Component.literal(getCurrentGroup().getGroupName()),
                 leftPanelX + (panelWidth / 2),
                 leftPanelX + WIDGET_WIDTH_SQUARE + PANEL_GAP,
@@ -315,7 +316,7 @@ public class EditScreen extends AbstractListScreen {
                 rightPanelY,
                 rightPanelY + WIDGET_HEIGHT);
 
-        guiGraphics.textRenderer().acceptScrolling(
+        graphics.textRenderer().acceptScrolling(
                 Component.literal(Parse.parseNamespace(selectedNamespace)),
                 rightPanelX + (panelWidth / 2),
                 rightPanelX + WIDGET_WIDTH_SQUARE + PANEL_GAP,
@@ -325,7 +326,7 @@ public class EditScreen extends AbstractListScreen {
 
         if (leftList.children().isEmpty()) {
             MutableComponent empty = Component.translatable("options.raised.list.selected_layers.empty");
-            guiGraphics.centeredText(
+            graphics.centeredText(
                     font,
                     empty.withStyle(ChatFormatting.GRAY),
                     leftPanelX + (panelWidth / 2),
@@ -336,7 +337,7 @@ public class EditScreen extends AbstractListScreen {
 
         if (rightList.children().isEmpty()) {
             MutableComponent empty = Component.translatable("options.raised.list.available_layers.empty");
-            guiGraphics.centeredText(
+            graphics.centeredText(
                     font,
                     empty.withStyle(ChatFormatting.GRAY),
                     rightPanelX + (panelWidth / 2),
@@ -392,9 +393,9 @@ public class EditScreen extends AbstractListScreen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
-                guiGraphics.blit(
-                        RenderPipelines.GUI_TEXTURED,
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+                graphics.blit(
+                        GuiPipeline.TEXTURED,
                         Icon.getLayerIcon(layerName),
                         getX() + ENTRY_PADDING,
                         getY() + ENTRY_PADDING,
@@ -405,7 +406,7 @@ public class EditScreen extends AbstractListScreen {
                         20,
                         20);
 
-                guiGraphics.textRenderer().acceptScrolling(
+                graphics.textRenderer().acceptScrolling(
                         Component.literal(hovered ? layerName.toString() : Parse.parsePath(layerName.getPath())),
                         getX() + (getWidth() / 2),
                         getX() + ENTRY_PADDING + ENTRY_INNER + ENTRY_GAP,
@@ -413,22 +414,22 @@ public class EditScreen extends AbstractListScreen {
                         getY(),
                         getY() + getContentHeight());
 
-                int i = guiGraphics.mouseX() - getX();
-                if (isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                    guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                int i = graphics.mouseX() - getX();
+                if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
+                    graphics.blitSprite(
+                            GuiPipeline.TEXTURED,
                             Identifier.fromNamespaceAndPath(Raised.MOD_ID, "layer_list/unselect" + (i < ENTRY_HEIGHT ? "_highlighted" : "")),
                             getX(),
                             getY(),
                             ENTRY_HEIGHT,
                             ENTRY_HEIGHT);
                     if (i < ENTRY_HEIGHT) {
-                        SelectedLayerList.this.handleCursor(guiGraphics);
+                        SelectedLayerList.this.handleCursor(graphics);
                     }
                 }
 
                 optionPosition.setPosition(getX() + getWidth() - ENTRY_PADDING - ENTRY_INNER, getY() + ENTRY_PADDING);
-                optionPosition.extractRenderState(guiGraphics);
+                optionPosition.extractRenderState(graphics);
             }
 
             @Override
@@ -441,7 +442,7 @@ public class EditScreen extends AbstractListScreen {
                 NarratableEntry narration = new NarratableEntry() {
 
                     @Override
-                    public NarrationPriority narrationPriority() {
+                    public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
                         return NarrationPriority.NONE;
                     }
 
@@ -477,7 +478,7 @@ public class EditScreen extends AbstractListScreen {
 
             @Override
             public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 setSelected(true);
 
                 if (handleTransfer(event)) {
@@ -540,9 +541,9 @@ public class EditScreen extends AbstractListScreen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
-                guiGraphics.blit(
-                        RenderPipelines.GUI_TEXTURED,
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+                graphics.blit(
+                        GuiPipeline.TEXTURED,
                         Icon.getLayerIcon(layerName),
                         getX() + ENTRY_PADDING,
                         getY() + ENTRY_PADDING,
@@ -553,7 +554,7 @@ public class EditScreen extends AbstractListScreen {
                         20,
                         20);
 
-                guiGraphics.textRenderer().acceptScrolling(
+                graphics.textRenderer().acceptScrolling(
                         Component.literal(hovered ? layerName.toString() : Parse.parsePath(layerName.getPath())),
                         getX() + (getWidth() / 2),
                         getX() + ENTRY_PADDING + ENTRY_INNER + ENTRY_GAP,
@@ -561,17 +562,17 @@ public class EditScreen extends AbstractListScreen {
                         getY(),
                         getY() + getContentHeight());
 
-                int i = guiGraphics.mouseX() - getX();
-                if (isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                    guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED,
+                int i = graphics.mouseX() - getX();
+                if (isMouseOver(graphics.mouseX(), graphics.mouseY())) {
+                    graphics.blitSprite(
+                            GuiPipeline.TEXTURED,
                             Identifier.fromNamespaceAndPath(Raised.MOD_ID, "layer_list/select" + (i < ENTRY_HEIGHT ? "_highlighted" : "")),
                             getX(),
                             getY(),
                             ENTRY_HEIGHT,
                             ENTRY_HEIGHT);
                     if (i < ENTRY_HEIGHT) {
-                        AvailableLayerList.this.handleCursor(guiGraphics);
+                        AvailableLayerList.this.handleCursor(graphics);
                     }
                 }
             }
@@ -595,7 +596,7 @@ public class EditScreen extends AbstractListScreen {
 
             @Override
             public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 setSelected(true);
 
                 if (handleTransfer(event)) {

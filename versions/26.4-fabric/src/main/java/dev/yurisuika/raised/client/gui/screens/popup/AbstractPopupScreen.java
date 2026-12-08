@@ -4,9 +4,9 @@ import dev.yurisuika.raised.Raised;
 import dev.yurisuika.raised.client.gui.screens.AbstractScreen;
 import dev.yurisuika.raised.client.gui.screens.SelectScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -72,19 +72,19 @@ public abstract class AbstractPopupScreen extends AbstractScreen {
     public abstract void addOptions();
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         if (parent != null) {
-            parent.extractBackground(guiGraphics);
-            guiGraphics.nextStratum();
-            parent.extractRenderState(guiGraphics);
-            guiGraphics.nextStratum();
-            extractTransparentBackground(guiGraphics);
+            parent.extractBackground(graphics);
+            graphics.nextStratum();
+            parent.extractRenderState(graphics);
+            graphics.nextStratum();
+            extractTransparentBackground(graphics);
         } else {
-            super.extractBackground(guiGraphics);
+            super.extractBackground(graphics);
         }
 
-        guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+        graphics.blitSprite(
+                GuiPipeline.TEXTURED,
                 Identifier.fromNamespaceAndPath(Raised.MOD_ID, "popup/background"),
                 containerX,
                 containerY,
@@ -93,10 +93,10 @@ public abstract class AbstractPopupScreen extends AbstractScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        super.extractRenderState(guiGraphics);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
-        guiGraphics.textRenderer().acceptScrolling(
+        graphics.textRenderer().acceptScrolling(
                 getPopupTitle(),
                 panelX + (panelWidth / 2),
                 panelX + WIDGET_WIDTH_SQUARE + PANEL_GAP,

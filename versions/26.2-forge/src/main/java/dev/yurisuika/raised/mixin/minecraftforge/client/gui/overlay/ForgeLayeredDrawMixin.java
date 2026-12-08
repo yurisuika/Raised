@@ -24,16 +24,16 @@ import java.util.function.BooleanSupplier;
 public abstract class ForgeLayeredDrawMixin {
 
     @Inject(method = "extract", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/gui/overlay/ForgeLayer;extract(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void startTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci, Iterator iterator, ForgeLayer layer) {
+    private void startTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci, Iterator iterator, ForgeLayer layer) {
         if (Layers.Curated.CURATED_LAYERS.containsKey(layer)) {
-            Translate.start(guiGraphics.pose(), Layers.Curated.CURATED_LAYERS.get(layer));
+            Translate.start(graphics.pose(), Layers.Curated.CURATED_LAYERS.get(layer));
         }
     }
 
     @Inject(method = "extract", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/gui/overlay/ForgeLayer;extract(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", shift = At.Shift.AFTER), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void endTranslate(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci, Iterator iterator, ForgeLayer layer) {
+    private void endTranslate(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci, Iterator iterator, ForgeLayer layer) {
         if (Layers.Curated.CURATED_LAYERS.containsKey(layer)) {
-            Translate.end(guiGraphics.pose(), Layers.Curated.CURATED_LAYERS.get(layer));
+            Translate.end(graphics.pose(), Layers.Curated.CURATED_LAYERS.get(layer));
         }
     }
 

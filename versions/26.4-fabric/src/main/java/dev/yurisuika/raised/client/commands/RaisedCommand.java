@@ -14,7 +14,7 @@ import dev.yurisuika.raised.registry.LayerRegistry;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -157,7 +157,7 @@ public class RaisedCommand {
                                                         .then(ClientCommands.argument("layer", LayerArgument.layer())
                                                                 .suggests((commandContext, builder) -> {
                                                                     String group = GroupArgument.getGroup(commandContext, "group");
-                                                                    return SharedSuggestionProvider.suggest(Config.getOptions().getGroups().get(group).getLayers().keySet().stream().filter(entry -> LayerRegistry.hasLayer(Identifier.tryParse(entry))), builder);
+                                                                    return SuggestionContext.suggest(Config.getOptions().getGroups().get(group).getLayers().keySet().stream().filter(entry -> LayerRegistry.hasLayer(Identifier.tryParse(entry))), builder);
                                                                 })
                                                                 .executes(commandContext -> {
                                                                     String group = GroupArgument.getGroup(commandContext, "group");
@@ -177,7 +177,7 @@ public class RaisedCommand {
                                                         .then(ClientCommands.argument("layer", LayerArgument.layer())
                                                                 .suggests((commandContext, builder) -> {
                                                                     String group = GroupArgument.getGroup(commandContext, "group");
-                                                                    return SharedSuggestionProvider.suggest(Config.getOptions().getGroups().get(group).getLayers().keySet().stream().filter(entry -> LayerRegistry.hasLayer(Identifier.tryParse(entry))), builder);
+                                                                    return SuggestionContext.suggest(Config.getOptions().getGroups().get(group).getLayers().keySet().stream().filter(entry -> LayerRegistry.hasLayer(Identifier.tryParse(entry))), builder);
                                                                 })
                                                                 .then(ClientCommands.literal("position")
                                                                         .executes(commandContext -> {

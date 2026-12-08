@@ -72,18 +72,18 @@ public abstract class AbstractPopupScreen extends AbstractScreen {
     public abstract void addOptions();
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (parent != null) {
-            parent.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-            guiGraphics.nextStratum();
-            parent.extractRenderState(guiGraphics, -1, -1, partialTick);
-            guiGraphics.nextStratum();
-            extractTransparentBackground(guiGraphics);
+            parent.extractBackground(graphics, mouseX, mouseY, partialTick);
+            graphics.nextStratum();
+            parent.extractRenderState(graphics, -1, -1, partialTick);
+            graphics.nextStratum();
+            extractTransparentBackground(graphics);
         } else {
-            super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractBackground(graphics, mouseX, mouseY, partialTick);
         }
 
-        guiGraphics.blitSprite(
+        graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 Identifier.fromNamespaceAndPath(Raised.MOD_ID, "popup/background"),
                 containerX,
@@ -93,10 +93,10 @@ public abstract class AbstractPopupScreen extends AbstractScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.textRenderer().acceptScrolling(
+        graphics.textRenderer().acceptScrolling(
                 getPopupTitle(),
                 panelX + (panelWidth / 2),
                 panelX + WIDGET_WIDTH_SQUARE + PANEL_GAP,

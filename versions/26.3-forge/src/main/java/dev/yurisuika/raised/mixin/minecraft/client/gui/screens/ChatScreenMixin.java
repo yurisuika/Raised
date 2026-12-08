@@ -25,20 +25,20 @@ public abstract class ChatScreenMixin {
      * Moves the {@code chat} for {@link Layer} key "minecraft:chat".
      */
     @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"))
-    private void startChatTranslate(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.CHAT);
+    private void startChatTranslate(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.CHAT);
     }
 
     @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", shift = At.Shift.AFTER))
-    private void endChatTranslate(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.CHAT);
+    private void endChatTranslate(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.CHAT);
     }
 
     /**
      * Moves and resizes the {@code chat input} for {@link Layer} key "minecraft:chat_input".
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void adjustChatInput(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    private void adjustChatInput(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         input.setWidth((((ChatScreen) (Object) this).width - 4) - (2 * Translate.getX(Layers.CHAT_INPUT)));
         input.setPosition(4 + Translate.getX(Layers.CHAT_INPUT), (((ChatScreen) (Object) this).height - 12) + Translate.getY(Layers.CHAT_INPUT));
     }

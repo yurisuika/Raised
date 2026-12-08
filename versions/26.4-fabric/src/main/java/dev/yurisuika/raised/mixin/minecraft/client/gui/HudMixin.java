@@ -11,8 +11,8 @@ import dev.yurisuika.raised.option.Settings;
 import dev.yurisuika.raised.util.Pack;
 import dev.yurisuika.raised.util.Translate;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,7 +31,7 @@ public abstract class HudMixin {
     /**
      * Replaces the hotbar selection with a new square asset found under the {@code raised} namespace.
      */
-    @ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1), index = 1)
+    @ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1), index = 1)
     private Identifier replaceHotbarSelectorIdentifier(Identifier sprite) {
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.REPLACE || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && Pack.getPack())) {
             return Identifier.fromNamespaceAndPath(Raised.MOD_ID, "hud/hotbar_selection");
@@ -40,7 +40,7 @@ public abstract class HudMixin {
         }
     }
 
-    @ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1), index = 5)
+    @ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1), index = 5)
     private int replaceHotbarSelectorHeight(int height) {
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.REPLACE || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && Pack.getPack())) {
             return 24;
@@ -52,17 +52,17 @@ public abstract class HudMixin {
     /**
      * Draws a vertically mirrored row taken from the top of the asset below the unmodified selector.
      */
-    @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
-    private void patchHotbarSelector(GuiGraphicsExtractor guiGraphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
-        operation.call(guiGraphics, pipeline, sprite, x, y, width, height);
+    @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
+    private void patchHotbarSelector(GuiGraphicsExtractor graphics, GuiPipeline guiPipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
+        operation.call(graphics, guiPipeline, sprite, x, y, width, height);
         if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.PATCH  || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && !Pack.getPack())) {
             Player player = getCameraPlayer();
             if (player == null) return;
 
             int selectedSlot = player.getInventory().getSelectedSlot();
-            x = (guiGraphics.guiWidth() / 2) - 92 + selectedSlot * 20;
-            y = guiGraphics.guiHeight();
-            ((GuiGraphicsExtractorInvoker) guiGraphics).invokeInnerBlit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
+            x = (graphics.guiWidth() / 2) - 92 + selectedSlot * 20;
+            y = graphics.guiHeight();
+            ((GuiGraphicsExtractorInvoker) graphics).invokeInnerBlit(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
         }
     }
 
@@ -72,94 +72,94 @@ public abstract class HudMixin {
      * for {@link Layer} key "minecraft:hotbar".
      */
     @Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"))
-    private void startMainHudTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.HOTBAR);
+    private void startMainHudTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.HOTBAR);
     }
 
     @Inject(method = "extractHotbarAndDecorations", at = @At("TAIL"))
-    private void endMainHudTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.HOTBAR);
+    private void endMainHudTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.HOTBAR);
     }
 
     /**
      * Moves the {@code action bar} for {@link Layer} key "minecraft:action_bar".
      */
     @Inject(method = "extractOverlayMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"))
-    private void startActionBarTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.ACTION_BAR);
+    private void startActionBarTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.ACTION_BAR);
     }
 
     @Inject(method = "extractOverlayMessage", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;pop()V", shift = At.Shift.AFTER))
-    private void endActionBarTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.ACTION_BAR);
+    private void endActionBarTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.ACTION_BAR);
     }
 
     /**
      * Moves the {@code chat} for {@link Layer} key "minecraft:chat".
      */
     @Inject(method = "extractChat", at = @At("HEAD"))
-    private void startChatTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.CHAT);
+    private void startChatTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.CHAT);
     }
 
     @Inject(method = "extractChat", at = @At("TAIL"))
-    private void endChatTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.CHAT);
+    private void endChatTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.CHAT);
     }
 
     /**
      * Moves the {@code scoreboard} for {@link Layer} key "minecraft:scoreboard".
      */
     @Inject(method = "extractScoreboardSidebar", at = @At("HEAD"))
-    private void startScoreboardTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.SCOREBOARD);
+    private void startScoreboardTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.SCOREBOARD);
     }
 
     @Inject(method = "extractScoreboardSidebar", at = @At("TAIL"))
-    private void endScoreboardTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.SCOREBOARD);
+    private void endScoreboardTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.SCOREBOARD);
     }
 
     /**
      * Moves the {@code effects} for {@link Layer} key "minecraft:effects".
      */
     @Inject(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffectInstance;isAmbient()Z"))
-    private void startEffectsTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.EFFECTS);
+    private void startEffectsTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.EFFECTS);
     }
 
-    @Inject(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V", shift = At.Shift.AFTER))
-    private void endEffectsTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.EFFECTS);
+    @Inject(method = "extractEffects", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V", shift = At.Shift.AFTER))
+    private void endEffectsTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.EFFECTS);
     }
 
     /**
      * Moves the {@code titles} for {@link Layer} key "minecraft:titles".
      */
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;push(Ljava/lang/String;)V"))
-    private void startTitlesTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.TITLES);
+    private void startTitlesTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.TITLES);
     }
 
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;pop()V", shift = At.Shift.AFTER))
-    private void endTitlesTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.TITLES);
+    private void endTitlesTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.TITLES);
     }
 
     /**
      * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
      */
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void startRenderHeadTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.UNKNOWN);
+    private void startRenderHeadTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
     }
 
     /**
      * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void startRenderTailTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.UNKNOWN);
+    private void startRenderTailTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
     }
 
     @Mixin(value = Hud.class, priority = 999999999)
@@ -169,16 +169,16 @@ public abstract class HudMixin {
          * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
          */
         @Inject(method = "extractRenderState", at = @At("HEAD"))
-        private void endRenderHeadTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.UNKNOWN);
+        private void endRenderHeadTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
         }
 
         /**
          * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
          */
         @Inject(method = "extractRenderState", at = @At("TAIL"))
-        private void endRenderTailTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.UNKNOWN);
+        private void endRenderTailTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
         }
 
     }

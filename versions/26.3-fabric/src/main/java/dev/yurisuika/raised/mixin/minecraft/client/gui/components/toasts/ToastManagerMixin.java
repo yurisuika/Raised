@@ -18,13 +18,13 @@ public abstract class ToastManagerMixin {
          * Moves the {@code toasts} for {@link Layer} key "minecraft:toasts".
          */
         @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;"))
-        private void startToastsTranslate(GuiGraphicsExtractor guiGraphics, int i, CallbackInfo ci) {
-            Translate.start(guiGraphics.pose(), Layers.TOASTS);
+        private void startToastsTranslate(GuiGraphicsExtractor graphics, int i, CallbackInfo ci) {
+            Translate.start(graphics.pose(), Layers.TOASTS);
         }
 
         @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;popMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
-        private void endToastsTranslate(GuiGraphicsExtractor guiGraphics, int i, CallbackInfo ci) {
-            Translate.end(guiGraphics.pose(), Layers.TOASTS);
+        private void endToastsTranslate(GuiGraphicsExtractor graphics, int i, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.TOASTS);
         }
 
     }

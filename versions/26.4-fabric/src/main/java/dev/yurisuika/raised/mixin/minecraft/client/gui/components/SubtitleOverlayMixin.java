@@ -17,13 +17,13 @@ public abstract class SubtitleOverlayMixin {
      * Moves the {@code closed captions} for {@link Layer} key "minecraft:closed_captions".
      */
     @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;"))
-    private void startSubtitlesTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.CLOSED_CAPTIONS);
+    private void startSubtitlesTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.CLOSED_CAPTIONS);
     }
 
     @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;popMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
-    private void endSubtitlesTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.CLOSED_CAPTIONS);
+    private void endSubtitlesTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.CLOSED_CAPTIONS);
     }
 
 }

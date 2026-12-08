@@ -17,13 +17,13 @@ public class PlayerTabOverlayMixin {
      * Moves the {@code player list} for {@link Layer} key "minecraft:player_list".
      */
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    private void startPlayerListTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.start(guiGraphics.pose(), Layers.PLAYER_LIST);
+    private void startPlayerListTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.PLAYER_LIST);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void endPlayerListTranslate(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        Translate.end(guiGraphics.pose(), Layers.PLAYER_LIST);
+    private void endPlayerListTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.end(graphics.pose(), Layers.PLAYER_LIST);
     }
 
 }

@@ -176,10 +176,10 @@ public class SelectScreen extends AbstractListScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.blitSprite(
+        graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 Identifier.fromNamespaceAndPath(Raised.MOD_ID, "select/background"),
                 containerX,
@@ -189,10 +189,10 @@ public class SelectScreen extends AbstractListScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        guiGraphics.textRenderer().acceptScrolling(
+        graphics.textRenderer().acceptScrolling(
                 title,
                 panelX + (panelWidth / 2),
                 panelX + WIDGET_WIDTH_SQUARE + PANEL_GAP,
@@ -202,7 +202,7 @@ public class SelectScreen extends AbstractListScreen {
 
         if (list.children().isEmpty()) {
             MutableComponent empty = Component.translatable("options.raised.list.groups.empty");
-            guiGraphics.centeredText(
+            graphics.centeredText(
                     font,
                     empty.withStyle(ChatFormatting.GRAY),
                     panelX + (panelWidth / 2),
@@ -246,8 +246,8 @@ public class SelectScreen extends AbstractListScreen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
-                guiGraphics.textRenderer().acceptScrolling(
+            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+                graphics.textRenderer().acceptScrolling(
                         Component.literal(groupName),
                         getX() + (getWidth() / 2),
                         getX() + ENTRY_PADDING,

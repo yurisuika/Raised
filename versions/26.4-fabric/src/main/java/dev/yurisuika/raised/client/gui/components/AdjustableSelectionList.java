@@ -52,12 +52,12 @@ public abstract class AdjustableSelectionList<E extends AdjustableSelectionList.
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        hovered = isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY()) ? getEntryAtPosition(guiGraphics.mouseX(), guiGraphics.mouseY()) : null;
-        enableScissor(guiGraphics);
-        extractListItems(guiGraphics);
-        guiGraphics.disableScissor();
-        extractScrollbar(guiGraphics);
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        hovered = isMouseOver(graphics.mouseX(), graphics.mouseY()) ? getEntryAtPosition(graphics.mouseX(), graphics.mouseY()) : null;
+        enableScissor(graphics);
+        extractListItems(graphics);
+        graphics.disableScissor();
+        extractScrollbar(graphics);
     }
 
     @Override
@@ -79,10 +79,10 @@ public abstract class AdjustableSelectionList<E extends AdjustableSelectionList.
     }
 
     @Override
-    public void extractListItems(GuiGraphicsExtractor guiGraphics) {
+    public void extractListItems(GuiGraphicsExtractor graphics) {
         for (E entry : children()) {
             if (entry.getY() + entry.getHeight() >= getY() && entry.getY() <= getBottom()) {
-                extractItem(guiGraphics, entry);
+                extractItem(graphics, entry);
             }
         }
     }
