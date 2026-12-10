@@ -50,9 +50,9 @@ public class RaisedClient {
 
         @SubscribeEvent
         public static void registerSuggestionTypes(RegisterEvent event) {
-            event.register(Registries.COMMAND_SUGGESTION_TYPE, helper -> {helper.register(RaisedSuggestionTypes.GROUP, GroupSuggestion.TYPE);});
-            event.register(Registries.COMMAND_SUGGESTION_TYPE, helper -> {helper.register(RaisedSuggestionTypes.GROUP_LAYER, GroupLayerSuggestion.TYPE);});
-            event.register(Registries.COMMAND_SUGGESTION_TYPE, helper -> {helper.register(RaisedSuggestionTypes.LAYER, LayerSuggestion.TYPE);});
+            event.register(Registries.COMMAND_SUGGESTION_TYPE, helper -> helper.register(RaisedSuggestionTypes.GROUP, GroupSuggestion.TYPE));
+            event.register(Registries.COMMAND_SUGGESTION_TYPE, helper -> helper.register(RaisedSuggestionTypes.GROUP_LAYER, GroupLayerSuggestion.TYPE));
+            event.register(Registries.COMMAND_SUGGESTION_TYPE, helper -> helper.register(RaisedSuggestionTypes.LAYER, LayerSuggestion.TYPE));
         }
 
         @SubscribeEvent

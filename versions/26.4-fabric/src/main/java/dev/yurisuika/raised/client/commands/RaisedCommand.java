@@ -8,6 +8,8 @@ import dev.yurisuika.raised.commands.arguments.GroupArgument;
 import dev.yurisuika.raised.commands.arguments.LayerArgument;
 import dev.yurisuika.raised.commands.arguments.PositionArgument;
 import dev.yurisuika.raised.commands.arguments.SelectionIndicatorArgument;
+import dev.yurisuika.raised.commands.suggestions.GroupLayerSuggestion;
+import dev.yurisuika.raised.commands.suggestions.LayerSuggestion;
 import dev.yurisuika.raised.config.Config;
 import dev.yurisuika.raised.option.Options;
 import dev.yurisuika.raised.registry.LayerRegistry;
@@ -138,6 +140,7 @@ public class RaisedCommand {
                                                 })
                                                 .then(ClientCommands.literal("add")
                                                         .then(ClientCommands.argument("layer", LayerArgument.layer())
+                                                                .suggests(LayerSuggestion.suggestLayers())
                                                                 .executes(commandContext -> {
                                                                     String group = GroupArgument.getGroup(commandContext, "group");
                                                                     String layer = LayerArgument.getLayer(commandContext, "layer").toString();
@@ -155,10 +158,7 @@ public class RaisedCommand {
                                                 )
                                                 .then(ClientCommands.literal("remove")
                                                         .then(ClientCommands.argument("layer", LayerArgument.layer())
-                                                                .suggests((commandContext, builder) -> {
-                                                                    String group = GroupArgument.getGroup(commandContext, "group");
-                                                                    return SuggestionContext.suggest(Config.getOptions().getGroups().get(group).getLayers().keySet().stream().filter(entry -> LayerRegistry.hasLayer(Identifier.tryParse(entry))), builder);
-                                                                })
+                                                                .suggests(GroupLayerSuggestion.suggestGroupLayers())
                                                                 .executes(commandContext -> {
                                                                     String group = GroupArgument.getGroup(commandContext, "group");
                                                                     String layer = LayerArgument.getLayer(commandContext, "layer").toString();
@@ -175,10 +175,7 @@ public class RaisedCommand {
                                                 )
                                                 .then(ClientCommands.literal("options")
                                                         .then(ClientCommands.argument("layer", LayerArgument.layer())
-                                                                .suggests((commandContext, builder) -> {
-                                                                    String group = GroupArgument.getGroup(commandContext, "group");
-                                                                    return SuggestionContext.suggest(Config.getOptions().getGroups().get(group).getLayers().keySet().stream().filter(entry -> LayerRegistry.hasLayer(Identifier.tryParse(entry))), builder);
-                                                                })
+                                                                .suggests(GroupLayerSuggestion.suggestGroupLayers())
                                                                 .then(ClientCommands.literal("position")
                                                                         .executes(commandContext -> {
                                                                             String group = GroupArgument.getGroup(commandContext, "group");

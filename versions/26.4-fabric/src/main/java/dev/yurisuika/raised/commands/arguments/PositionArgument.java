@@ -10,7 +10,7 @@ import net.minecraft.commands.arguments.StringRepresentableArgument;
 public class PositionArgument extends StringRepresentableArgument<Layer.Position> {
 
     public static final PositionArgument INSTANCE = new PositionArgument();
-    public static final SerializableArgument.Type<PositionArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    public static final Type<PositionArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     public PositionArgument() {
         super(Layer.Position.CODEC, Layer.Position::values);

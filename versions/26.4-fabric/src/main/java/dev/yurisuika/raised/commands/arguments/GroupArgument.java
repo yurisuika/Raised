@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 public class GroupArgument implements SerializableArgument.ContextFree<String> {
 
     public static final GroupArgument INSTANCE = new GroupArgument();
-    public static final SerializableArgument.Type<GroupArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    public static final Type<GroupArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     public GroupArgument() {}
 

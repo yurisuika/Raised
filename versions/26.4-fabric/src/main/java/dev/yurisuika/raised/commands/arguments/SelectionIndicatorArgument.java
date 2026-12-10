@@ -10,7 +10,7 @@ import net.minecraft.commands.arguments.StringRepresentableArgument;
 public class SelectionIndicatorArgument extends StringRepresentableArgument<Settings.SelectionIndicator> {
 
     public static final SelectionIndicatorArgument INSTANCE = new SelectionIndicatorArgument();
-    public static final SerializableArgument.Type<SelectionIndicatorArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
+    public static final Type<SelectionIndicatorArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     public SelectionIndicatorArgument() {
         super(Settings.SelectionIndicator.CODEC, Settings.SelectionIndicator::values);
