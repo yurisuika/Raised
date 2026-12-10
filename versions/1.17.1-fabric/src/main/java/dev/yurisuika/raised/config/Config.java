@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public class Config {
@@ -39,13 +40,12 @@ public class Config {
     public static void load() {
         if (file.exists()) {
             try {
-                setOptions(gson.fromJson(Files.readString(file.toPath()), Options.class));
+                setOptions(Optional.ofNullable(gson.fromJson(Files.readString(file.toPath(), StandardCharsets.UTF_8), Options.class)).orElseGet(Options::new));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-        } else {
-            save();
         }
+        save();
     }
 
     public static void update(Consumer<Options> updater) {

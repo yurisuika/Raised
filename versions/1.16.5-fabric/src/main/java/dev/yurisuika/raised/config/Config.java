@@ -12,6 +12,7 @@ import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -48,13 +49,12 @@ public class Config {
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
-                setOptions(gson.fromJson(contentBuilder.toString(), Options.class));
+                setOptions(Optional.ofNullable(gson.fromJson(contentBuilder.toString(), Options.class)).orElseGet(Options::new));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-        } else {
-            save();
         }
+        save();
     }
 
     public static void update(Consumer<Options> updater) {
