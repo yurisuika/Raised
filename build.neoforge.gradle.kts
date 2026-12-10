@@ -97,7 +97,7 @@ val TaskContainer.buildAndCollect by tasks.registering(Copy::class) {
 }
 
 publishMods {
-    dryRun = true
+    dryRun = rootProject.extra["isDryRun"] as Boolean
 
     file = exportJar
     displayName = "${property("mod.name")} ${property("mod.version")} (NeoForge ${property("minecraft.version")})"

@@ -1,0 +1,105 @@
+package dev.yurisuika.raised.mixin.minecraft.client.gui;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.yurisuika.raised.Raised;
+import dev.yurisuika.raised.client.gui.layer.Layer;
+import dev.yurisuika.raised.client.gui.layer.Layers;
+import dev.yurisuika.raised.config.Config;
+import dev.yurisuika.raised.option.Settings;
+import dev.yurisuika.raised.util.Pack;
+import dev.yurisuika.raised.util.Translate;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = Hud.class, priority = -999999999, remap = false)
+public abstract class HudMixin {
+
+    @Shadow
+    public abstract Player getCameraPlayer();
+
+    /**
+     * Replaces the hotbar selection with a new square asset found under the {@code raised} namespace.
+     */
+    @ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1), index = 1)
+    private Identifier replaceHotbarSelectorIdentifier(Identifier sprite) {
+        if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.REPLACE || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && Pack.getPack())) {
+            return Identifier.fromNamespaceAndPath(Raised.MOD_ID, "hud/hotbar_selection");
+        } else {
+            return sprite;
+        }
+    }
+
+    @ModifyArg(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1), index = 5)
+    private int replaceHotbarSelectorHeight(int height) {
+        if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.REPLACE || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && Pack.getPack())) {
+            return 24;
+        } else {
+            return height;
+        }
+    }
+
+    /**
+     * Draws a vertically mirrored row taken from the top of the asset below the unmodified selector.
+     */
+    @WrapOperation(method = "extractItemHotbar", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V", ordinal = 1))
+    private void patchHotbarSelector(GuiGraphicsExtractor graphics, GuiPipeline guiPipeline, Identifier sprite, int x, int y, int width, int height, Operation<Void> operation) {
+        operation.call(graphics, guiPipeline, sprite, x, y, width, height);
+        if (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.PATCH  || (Config.getOptions().getSettings().getSelectionIndicator() == Settings.SelectionIndicator.AUTO && !Pack.getPack())) {
+            Player player = getCameraPlayer();
+            if (player == null) return;
+
+            int selectedSlot = player.getInventory().getSelectedSlot();
+            x = (graphics.guiWidth() / 2) - 92 + selectedSlot * 20;
+            y = graphics.guiHeight();
+            ((GuiGraphicsExtractorInvoker) graphics).invokeInnerBlit(GuiPipeline.TEXTURED, Identifier.withDefaultNamespace("textures/gui/sprites/hud/hotbar_selection.png"), x, x + 24, y, y + 1, 0, 1, 1 / 23.0F, 0, -1);
+        }
+    }
+
+    /**
+     * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
+     */
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    private void startRenderHeadTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
+    }
+
+    /**
+     * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
+     */
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void startRenderTailTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        Translate.start(graphics.pose(), Layers.UNKNOWN);
+    }
+
+    @Mixin(value = Hud.class, priority = 999999999, remap = false)
+    public abstract static class Last {
+
+        /**
+         * Moves layers injected at the head of the main render method for {@link Layer} key "minecraft:unknown".
+         */
+        @Inject(method = "extractRenderState", at = @At("HEAD"))
+        private void endRenderHeadTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
+        }
+
+        /**
+         * Moves layers injected at the tail of the main render method for {@link Layer} key "minecraft:unknown".
+         */
+        @Inject(method = "extractRenderState", at = @At("TAIL"))
+        private void endRenderTailTranslate(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+            Translate.end(graphics.pose(), Layers.UNKNOWN);
+        }
+
+    }
+
+}

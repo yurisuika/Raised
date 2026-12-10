@@ -29,7 +29,6 @@ loom {
 
     mixin {
         useLegacyMixinAp = false
-        defaultRefmapName = "${property("mod.id")}.refmap.json"
     }
 }
 
@@ -92,7 +91,7 @@ val TaskContainer.buildAndCollect by tasks.registering(Copy::class) {
 }
 
 publishMods {
-    dryRun = true
+    dryRun = rootProject.extra["isDryRun"] as Boolean
 
     file = exportJar
     displayName = "${property("mod.name")} ${property("mod.version")} (Fabric ${property("minecraft.version")})"

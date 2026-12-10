@@ -23,7 +23,6 @@ public class GroupArgument implements SerializableArgument.ContextFree<String> {
     public static final GroupArgument INSTANCE = new GroupArgument();
     public static final SerializableArgument.Type<GroupArgument> TYPE = SerializableArgument.singletonType(INSTANCE);
 
-
     public GroupArgument() {}
 
     public static ArgumentType<String> group() {
